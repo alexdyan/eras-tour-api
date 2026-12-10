@@ -1,0 +1,1 @@
+ALTER TABLE "show_artist" DROP COLUMN IF EXISTS "id";

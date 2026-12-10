@@ -1,0 +1,2 @@
+ALTER TABLE "albums" ALTER COLUMN "id" DROP IDENTITY;--> statement-breakpoint
+ALTER TABLE "songs" ALTER COLUMN "id" DROP IDENTITY;
