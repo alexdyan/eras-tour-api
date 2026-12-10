@@ -4,7 +4,6 @@ import { getShowsWithArtist } from '$lib/server/queries';
 
 export const GET: RequestHandler = async ({ params }) => {
 	const artist = params.artist;
-	console.log(artist);
 	if (!artist) {
 		return json({ error: `Invalid artist: ${artist}` }, { status: 400 });
 	}

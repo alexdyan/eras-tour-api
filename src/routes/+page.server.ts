@@ -6,23 +6,17 @@ import { show, song, surpriseSong } from '../lib/server/db/schema';
 import { inArray } from 'drizzle-orm';
 
 export async function load() {
-	const dates = await getAllDates();
-	const countries = await getAllCountries();
-	const surpriseSongList = await getSurpriseSongList();
-	return { dates, countries, surpriseSongList };
+	const dates = await _getAllDates();
+	const surpriseSongList = await _getSurpriseSongList();
+	return { dates, surpriseSongList };
 }
 
-export async function getAllDates() {
+export async function _getAllDates() {
 	const allShows = await db.select({ date: show.date }).from(show);
 	return allShows.map(({ date }) => date!);
 }
 
-export async function getAllCountries() {
-	const countries = await db.selectDistinct({ country: show.country }).from(show);
-	return countries.map(({ country }) => country!);
-}
-
-export async function getSurpriseSongList() {
+export async function _getSurpriseSongList() {
 	// subquery, don't need to await
 	const ids = db
 		.select({ id: surpriseSong.song1Id })
