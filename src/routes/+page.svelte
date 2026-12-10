@@ -35,24 +35,12 @@
     <form method="POST" action="?/searchBySurpriseSong" use:enhance>
         <select name="song">
         {#each data.surpriseSongList as song}
-            <option value={song.id}>{song.title}</option>
+            <option value={song.title}>{song.title}</option>
         {/each}
         </select>
         <button type="submit">Search</button>
         </form>
     </div>
-    <div>
-    <p>Search for shows by country</p>
-    <form method="POST" action="?/searchByCountry" use:enhance>
-        <select name="country">
-        {#each data.countries as c}
-            <option value={c}>{c}</option>
-        {/each}
-        </select>
-        <button type="submit">Search</button>
-        </form>
-    </div>
-
 </div>
 
 <!-- {#if form?.error} -->

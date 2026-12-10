@@ -55,7 +55,7 @@ id,album_id,title,from_the_vault
 54,3,Long Live,
 55,3,Ours,
 56,3,Superman,
-57,3,Electric Touch (feat. Fall Out Boy),TRUE
+57,3,Electric Touch,TRUE
 58,3,When Emma Falls In Love,TRUE
 59,3,I Can See You,TRUE
 60,3,Castles Crumbling,TRUE
@@ -85,7 +85,7 @@ id,album_id,title,from_the_vault
 84,4,Nothing New,TRUE
 85,4,Babe,TRUE
 86,4,Message In A Bottle,TRUE
-87,4,I Bet You Think About Me (feat. Chris Stapleton),TRUE
+87,4,I Bet You Think About Me,TRUE
 88,4,Forever Winter,TRUE
 89,4,Run,TRUE
 90,4,The Very First Night,TRUE
@@ -185,7 +185,7 @@ id,album_id,title,from_the_vault
 184,10,Lavender Haze,
 185,10,Maroon,
 186,10,Anti-Hero,
-187,10,Snow On The Beach (feat. Lana Del Rey),
+187,10,Snow On The Beach,
 188,10,"You're On Your Own, Kid",
 189,10,Midnight Rain,
 190,10,Question...?,

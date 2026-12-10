@@ -23,7 +23,7 @@ export async function getAllCountries() {
 }
 
 export async function getSurpriseSongList() {
-	// don't need to await this
+	// subquery, don't need to await
 	const ids = db
 		.select({ id: surpriseSong.song1Id })
 		.from(surpriseSong)
@@ -58,28 +58,17 @@ export const actions = {
 	},
 	searchBySurpriseSong: async ({ request, fetch }) => {
 		const formData = await request.formData();
-		const songValue = formData.get('song');
-		if (!songValue) {
+		const songTitle = formData.get('song');
+		if (!songTitle || typeof songTitle !== 'string') {
 			return fail(400, { error: 'Please select a song.' });
 		}
-		const songId = Number(songValue);
-		const res = await fetch(`/api/shows/surprise/${songId}`);
+		console.log(songTitle);
+		const res = await fetch(`/api/shows/surprise/${songTitle}`);
 		const body = await res.json();
 		if (!res.ok) {
-			return fail(res.status, { error: body.error ?? 'No shows with that surprise song found.' });
-		}
-		return { shows: body as ShowInfo[] };
-	},
-	searchByCountry: async ({ request, fetch }) => {
-		const formData = await request.formData();
-		const countryVal = formData.get('country');
-		if (!countryVal || typeof countryVal !== 'string') {
-			return fail(400, { error: 'Please select a country.' });
-		}
-		const res = await fetch(`/api/shows/country/${countryVal}`);
-		const body = await res.json();
-		if (!res.ok) {
-			return fail(res.status, { error: body.error ?? `No shows found in country: ${countryVal}.` });
+			return fail(res.status, {
+				error: body.error ?? `No shows found with surprise song: ${songTitle}.`
+			});
 		}
 		return { shows: body as ShowInfo[] };
 	}

@@ -32,7 +32,25 @@ export async function getAllShows(): Promise<ShowInfo[]> {
 	return allShowsInfo;
 }
 
-export async function getShowFromDate(date: Date): Promise<ShowInfo> {
+export async function getAllArtists(): Promise<string[]> {
+	const artists = await db.select({ name: artist.name }).from(artist);
+	const artistsArray = artists.map((a) => a.name!);
+	if (artistsArray.length < 1) {
+		throw new Error('Error: could not find any artists in database.');
+	}
+	return artistsArray;
+}
+
+export async function getAllCountries(): Promise<string[]> {
+	const countries = await db.selectDistinct({ country: show.country }).from(show);
+	const countriesArr = countries.map((c) => c.country!);
+	if (countriesArr.length < 1) {
+		throw new Error(`Error: could not find any countries in database.`);
+	}
+	return countriesArr;
+}
+
+export async function getShowFromDate(date: Date): Promise<ShowInfo | null> {
 	const showIdMatch = await db
 		.select({ id: show.id })
 		.from(show)
@@ -40,27 +58,67 @@ export async function getShowFromDate(date: Date): Promise<ShowInfo> {
 		.limit(1);
 
 	if (!showIdMatch || !showIdMatch[0]) {
-		throw new Error(`No shows found for date ${date}.`);
+		return null;
 	}
 	const showInfo = await getShowsFromIds([showIdMatch[0].id]);
 	return showInfo[0];
 }
 
-export async function getShowsFromSurpriseSong(songId: number): Promise<ShowInfo[]> {
+export async function getShowsFromSurpriseSong(songTitle: string): Promise<ShowInfo[] | null> {
+	const matchingSongIds = db
+		.select({ id: song.id })
+		.from(song)
+		.where(ilike(song.title, `%${songTitle}%`));
+
 	const matchingShowIds = await db
 		.selectDistinct({ showId: surpriseSong.showId })
 		.from(surpriseSong)
 		.where(
 			or(
-				eq(surpriseSong.song1Id, songId),
-				eq(surpriseSong.song2Id, songId),
-				eq(surpriseSong.song3Id, songId)
+				inArray(surpriseSong.song1Id, matchingSongIds),
+				inArray(surpriseSong.song2Id, matchingSongIds),
+				inArray(surpriseSong.song3Id, matchingSongIds)
 			)
 		);
 	if (!matchingShowIds || matchingShowIds.length < 1) {
-		throw new Error(`No shows found with that surprise song.`);
+		return null;
 	}
 	const showIds = matchingShowIds.map((r) => r.showId).filter((id): id is number => id !== null);
+	const res = await getShowsFromIds(showIds);
+	return res;
+}
+
+export async function getShowsWithArtist(artistName: string): Promise<ShowInfo[] | null> {
+	const matchingArtistIds = db
+		.select({ id: artist.id })
+		.from(artist)
+		.where(ilike(artist.name, `%${artistName}%`));
+
+	const matchingShowIds = await db
+		.selectDistinct({ showId: showArtist.showId })
+		.from(showArtist)
+		.where(inArray(showArtist.artistId, matchingArtistIds));
+	if (!matchingShowIds || matchingShowIds.length < 1) {
+		return null;
+	}
+	const showIds = matchingShowIds.map((r) => r.showId).filter((id): id is number => id !== null);
+	const res = await getShowsFromIds(showIds);
+	return res;
+}
+
+export async function getShowsInCountry(country: string): Promise<ShowInfo[] | null> {
+	let isUSA = false;
+	if (country.toLowerCase().includes('united states')) {
+		isUSA = true;
+	}
+	const matchingShowIds = await db
+		.select({ id: show.id })
+		.from(show)
+		.where(ilike(show.country, isUSA ? 'US' : country));
+	if (!matchingShowIds || matchingShowIds.length < 1) {
+		return null;
+	}
+	const showIds = matchingShowIds.map((r) => r.id).filter((id): id is number => id !== null);
 	const res = await getShowsFromIds(showIds);
 	return res;
 }
@@ -128,25 +186,4 @@ export async function getShowsFromIds(showIds: number[]): Promise<ShowInfo[]> {
 				}))
 		};
 	});
-}
-
-export async function getSongTitle(id: number) {
-	const songTitle = await db.select({ title: song.title }).from(song).where(eq(song.id, id));
-	if (!songTitle || !songTitle[0].title) {
-		throw new Error(`No song found with id: ${id}`);
-	}
-	return songTitle[0].title;
-}
-
-export async function getShowsInCountry(country: string) {
-	const matchingShowIds = await db
-		.select({ id: show.id })
-		.from(show)
-		.where(ilike(show.country, country));
-	if (!matchingShowIds || matchingShowIds.length < 1) {
-		throw new Error(`No shows found in country: ${country}`);
-	}
-	const showIds = matchingShowIds.map((r) => r.id).filter((id): id is number => id !== null);
-	const res = await getShowsFromIds(showIds);
-	return res;
 }

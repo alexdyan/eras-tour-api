@@ -1,6 +1,6 @@
-import type { RequestHandler } from '@sveltejs/kit';
-import { getAllShows } from '../../../lib/server/queries';
+import { getAllShows } from '$lib/server/queries';
 import { json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {
 	const allShows = await getAllShows();

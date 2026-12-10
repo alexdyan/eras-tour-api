@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getShowsInCountry } from '../../../../../lib/server/queries';
+import { getShowsInCountry } from '$lib/server/queries';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -9,7 +9,7 @@ export const GET: RequestHandler = async ({ params }) => {
 	}
 	const shows = await getShowsInCountry(country);
 	if (!shows || shows.length < 1) {
-		return json({ error: `No shows found in country: ${country}` }, { status: 404 });
+		return json({ message: `No shows found in country: ${country}` }, { status: 404 });
 	}
 	return json(shows);
 };

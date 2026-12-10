@@ -23,7 +23,7 @@ export const GET: RequestHandler = async ({ params }) => {
 	const show = await getShowFromDate(date);
 	if (!show) {
 		return json(
-			{ error: `No show found on ${params.date}. (Make sure date format is MM-DD-YYYY)` },
+			{ message: `No show found on ${params.date}. (Make sure date format is MM-DD-YYYY)` },
 			{ status: 404 }
 		);
 	}
