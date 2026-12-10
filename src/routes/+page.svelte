@@ -20,7 +20,7 @@
 
 <div class="flex justify-between">
     <div>
-    <p>Search by show date</p>
+    <p>Search for shows by date</p>
     <form method="POST" action="?/searchByDate" use:enhance>
         <select name="date">
         {#each data.dates as date}
@@ -31,7 +31,7 @@
         </form>
     </div>
     <div>
-    <p>Search by surprise song</p>
+    <p>Search for shows by surprise song</p>
     <form method="POST" action="?/searchBySurpriseSong" use:enhance>
         <select name="song">
         {#each data.surpriseSongList as song}
@@ -41,6 +41,18 @@
         <button type="submit">Search</button>
         </form>
     </div>
+    <div>
+    <p>Search for shows by country</p>
+    <form method="POST" action="?/searchByCountry" use:enhance>
+        <select name="country">
+        {#each data.countries as c}
+            <option value={c}>{c}</option>
+        {/each}
+        </select>
+        <button type="submit">Search</button>
+        </form>
+    </div>
+
 </div>
 
 <!-- {#if form?.error} -->

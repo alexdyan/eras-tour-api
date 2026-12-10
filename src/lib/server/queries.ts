@@ -1,4 +1,4 @@
-import { inArray, eq, or, asc } from 'drizzle-orm';
+import { inArray, eq, or, asc, ilike } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { db } from '$lib/server/db';
 import { show, song, surpriseSong, tourLeg, artist, showArtist } from '$lib/server/db/schema';
@@ -128,4 +128,25 @@ export async function getShowsFromIds(showIds: number[]): Promise<ShowInfo[]> {
 				}))
 		};
 	});
+}
+
+export async function getSongTitle(id: number) {
+	const songTitle = await db.select({ title: song.title }).from(song).where(eq(song.id, id));
+	if (!songTitle || !songTitle[0].title) {
+		throw new Error(`No song found with id: ${id}`);
+	}
+	return songTitle[0].title;
+}
+
+export async function getShowsInCountry(country: string) {
+	const matchingShowIds = await db
+		.select({ id: show.id })
+		.from(show)
+		.where(ilike(show.country, country));
+	if (!matchingShowIds || matchingShowIds.length < 1) {
+		throw new Error(`No shows found in country: ${country}`);
+	}
+	const showIds = matchingShowIds.map((r) => r.id).filter((id): id is number => id !== null);
+	const res = await getShowsFromIds(showIds);
+	return res;
 }

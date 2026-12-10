@@ -1,19 +1,25 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions } from './$types';
-import { getShowsFromSurpriseSong, type ShowInfo } from '$lib/server/queries';
+import { type ShowInfo } from '$lib/server/queries';
 import { db } from '../lib/server/db';
 import { show, song, surpriseSong } from '../lib/server/db/schema';
 import { inArray } from 'drizzle-orm';
 
 export async function load() {
-	const dates = await getShowDates();
+	const dates = await getAllDates();
+	const countries = await getAllCountries();
 	const surpriseSongList = await getSurpriseSongList();
-	return { dates, surpriseSongList };
+	return { dates, countries, surpriseSongList };
 }
 
-export async function getShowDates() {
+export async function getAllDates() {
 	const allShows = await db.select({ date: show.date }).from(show);
 	return allShows.map(({ date }) => date!);
+}
+
+export async function getAllCountries() {
+	const countries = await db.selectDistinct({ country: show.country }).from(show);
+	return countries.map(({ country }) => country!);
 }
 
 export async function getSurpriseSongList() {
@@ -43,34 +49,38 @@ export const actions = {
 		if (!dateValue || typeof dateValue !== 'string') {
 			return fail(400, { error: 'Please select a date.' });
 		}
-		// const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(dateValue); // validate date format
-		// if (!match) {
-		// 	return fail(400, { error: `Invalid date: ${dateValue}` });
-		// }
-		// const [, month, day, year] = match;
-		console.log(dateValue);
-		const res = await fetch(`/api/show/${dateValue}`);
+		const res = await fetch(`/api/shows/date/${dateValue}`);
 		const body = await res.json();
 		if (!res.ok) {
 			return fail(res.status, { error: body.error ?? 'Show not found.' });
 		}
 		return { show: body as ShowInfo };
 	},
-	searchBySurpriseSong: async ({ request }) => {
+	searchBySurpriseSong: async ({ request, fetch }) => {
 		const formData = await request.formData();
 		const songValue = formData.get('song');
 		if (!songValue) {
 			return fail(400, { error: 'Please select a song.' });
 		}
 		const songId = Number(songValue);
-		if (!Number.isInteger(songId)) {
-			return fail(400, { error: `Invalid song ID: ${songValue}` });
+		const res = await fetch(`/api/shows/surprise/${songId}`);
+		const body = await res.json();
+		if (!res.ok) {
+			return fail(res.status, { error: body.error ?? 'No shows with that surprise song found.' });
 		}
-		try {
-			const shows = await getShowsFromSurpriseSong(songId);
-			return { shows };
-		} catch (e) {
-			return fail(404, { error: e instanceof Error ? e.message : 'No shows found.' });
+		return { shows: body as ShowInfo[] };
+	},
+	searchByCountry: async ({ request, fetch }) => {
+		const formData = await request.formData();
+		const countryVal = formData.get('country');
+		if (!countryVal || typeof countryVal !== 'string') {
+			return fail(400, { error: 'Please select a country.' });
 		}
+		const res = await fetch(`/api/shows/country/${countryVal}`);
+		const body = await res.json();
+		if (!res.ok) {
+			return fail(res.status, { error: body.error ?? `No shows found in country: ${countryVal}.` });
+		}
+		return { shows: body as ShowInfo[] };
 	}
 } satisfies Actions;
