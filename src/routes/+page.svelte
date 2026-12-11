@@ -22,9 +22,9 @@
     <div class="pb-4 flex justify-end">
         <a href="/docs"><button class="cute border-[#f498b5] cursor-pointer">Docs</button></a>
     </div>
-    <div class="pb-12 text-center">
+    <div class="pb-12 w-full md:w-xl mx-auto text-center">
         <h1 class="pb-4 font-body-bold text-4xl">Eras Tour API</h1>
-        <p>A comprehensive database of all the shows, locations, surprise songs, special guests, and opening acts of Taylor Swift's The Eras Tour.</p>
+        <p>A comprehensive database of all the shows, locations, surprise songs, special guests, and opening acts of Taylor Swift's The Eras Tour. Check out the docs for a complete list of endpoints.</p>
     </div>
     
     <div class="md:flex md:justify-evenly">
