@@ -14,7 +14,7 @@
 </script>
 
 <main class="min-h-screen">
-<div class="bg-pink-200">
+<div class="gradient-background">
     <img src={banner} class="w-full" alt="Eras Tour API"/>
 </div>
 
@@ -30,7 +30,16 @@
     <div class="md:flex md:justify-evenly">
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by date</p>
-            <form method="POST" action="?/searchByDate" use:enhance class="flex flex-col gap-2">
+            <form
+                method="POST"
+                action="?/searchByDate"
+                class="flex flex-col gap-2"
+                use:enhance={() => {
+                    return async ({update}) => {
+                        await update({reset: false})
+                    }
+                }}
+            >
                 <select name="date" class="cute border-[#f3ca1a]">
                 {#each data.dates as date}
                     <option value={toDateValue(date)}>{toDateLabel(date)}</option>
@@ -41,7 +50,16 @@
         </div>
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by surprise song</p>
-            <form method="POST" action="?/searchBySurpriseSong" use:enhance class="flex flex-col gap-2">
+            <form
+                method="POST"
+                action="?/searchBySurpriseSong"
+                class="flex flex-col gap-2"
+                use:enhance={() => {
+                    return async ({update}) => {
+                        await update({reset: false})
+                    }
+                }}
+            >
                 <select name="song" class="cute border-[#ff5757]">
                 {#each data.surpriseSongList as song}
                     <option value={song.title}>{song.title}</option>
@@ -71,5 +89,9 @@
             0 1px 3px 0 rgb(0 0 0 / 0.1),
             0 1px 2px -1px rgb(0 0 0 / 0.1);
         border-width: 1px;
+    }
+    .gradient-background {
+        background: #F498B5;
+        background: radial-gradient(circle, rgba(244, 152, 181, 1) 0%, rgba(243, 202, 26, 1) 100%);
     }
 </style>
