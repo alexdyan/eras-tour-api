@@ -1,0 +1,308 @@
+openapi: 3.0.4
+info:
+  title: Eras Tour API
+  version: 1.0.0
+tags:
+  - name: Shows
+    description: Look up shows from the tour
+  - name: Reference
+    description: Lists of values available in the database
+paths:
+  /api/shows:
+    get:
+      tags: [Shows]
+      summary: Get all details of all shows from the tour
+      responses:
+        '200':
+          description: A JSON array of objects with date, city, state, country, tour leg, announcements, opening acts, pre-opening acts, special guests, and surprise songs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Show'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/shows/date/{date}:
+    get:
+      tags: [Shows]
+      summary: Get the show on a specific date
+      parameters:
+        - name: date
+          in: path
+          required: true
+          description: Date of the show in MM-DD-YYYY format
+          schema:
+            type: string
+            pattern: '^\d{2}-\d{2}-\d{4}$'
+          example: 03-17-2023
+      responses:
+        '200':
+          description: A single show object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Show'
+        '400':
+          description: The date is not in MM-DD-YYYY format or is not a real calendar date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'Invalid date: 2023-03-17. Please use MM-DD-YYYY'
+        '404':
+          description: No show took place on the given date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: 'No show found on 01-01-2023. (Make sure date format is MM-DD-YYYY)'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/shows/country/{country}:
+    get:
+      tags: [Shows]
+      summary: Get all shows in a country
+      description: >
+        Case-insensitive exact match on the country name. Any value containing
+        "united states" is treated as "US".
+      parameters:
+        - name: country
+          in: path
+          required: true
+          description: Country name (see `/api/countries` for valid values)
+          schema:
+            type: string
+          example: Japan
+      responses:
+        '200':
+          description: A JSON array of shows in the country, ordered by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Show'
+        '400':
+          description: Missing country
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No shows found in the given country
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: 'No shows found in country: Atlantis'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/shows/artist/{artist}:
+    get:
+      tags: [Shows]
+      summary: Get all shows featuring an artist
+      description: >
+        Returns shows where a matching artist appeared as an opening act,
+        pre-opening act, or special guest. Case-insensitive partial match on
+        the artist name.
+      parameters:
+        - name: artist
+          in: path
+          required: true
+          description: Full or partial artist name (see `/api/artists` for valid values)
+          schema:
+            type: string
+          example: Phoebe Bridgers
+      responses:
+        '200':
+          description: A JSON array of shows featuring the artist, ordered by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Show'
+        '400':
+          description: Missing artist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No shows found with the given artist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: 'No shows found with artist: Nobody'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/shows/surprise/{songTitle}:
+    get:
+      tags: [Shows]
+      summary: Get all shows where a song was played as a surprise song
+      description: >
+        Case-insensitive partial match on the song title, including songs
+        played as part of a mashup.
+      parameters:
+        - name: songTitle
+          in: path
+          required: true
+          description: Full or partial song title
+          schema:
+            type: string
+          example: Tim McGraw
+      responses:
+        '200':
+          description: A JSON array of shows where the song was a surprise song, ordered by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Show'
+        '400':
+          description: Missing song title
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No shows found with the given surprise song
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: 'No shows found with surprise song: Not A Song'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/artists:
+    get:
+      tags: [Reference]
+      summary: Get the names of all artists who appeared on the tour
+      description: Includes opening acts, pre-opening acts, and special guests.
+      responses:
+        '200':
+          description: A JSON array of artist names
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example: [Phoebe Bridgers, Ice Spice]
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/countries:
+    get:
+      tags: [Reference]
+      summary: Get all countries the tour visited
+      responses:
+        '200':
+          description: A JSON array of distinct country names
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example: [US, Mexico, Japan, United Kingdom]
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Show:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Show date at midnight UTC
+          example: '2023-03-17T00:00:00.000Z'
+        city:
+          type: string
+          nullable: true
+          example: Glendale
+        state:
+          type: string
+          nullable: true
+          example: Arizona
+        country:
+          type: string
+          nullable: true
+          example: US
+        announcement:
+          type: string
+          nullable: true
+          description: Announcement made during the show, if any
+          example: Speak Now (Taylor's Version)
+        tourLeg:
+          type: string
+          nullable: true
+          example: US / North America - first leg
+        openingActs:
+          type: array
+          items:
+            type: string
+            nullable: true
+        preOpeningActs:
+          type: array
+          items:
+            type: string
+            nullable: true
+        specialGuests:
+          type: array
+          items:
+            type: string
+            nullable: true
+        surpriseSongs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SurpriseSong'
+    SurpriseSong:
+      type: object
+      properties:
+        songs:
+          type: array
+          description: One song, or up to three songs if performed as a mashup
+          items:
+            type: string
+          example: [Tim McGraw]
+        instrument:
+          type: string
+          nullable: true
+          example: guitar
+        artist:
+          type: string
+          nullable: true
+          description: Guest artist who performed the surprise song, if any
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+  responses:
+    InternalError:
+      description: Database error, or no data found in the database

@@ -12,7 +12,7 @@ export async function load() {
 }
 
 export async function _getAllDates() {
-	const allShows = await db.select({ date: show.date }).from(show);
+	const allShows = await db.select({ date: show.date }).from(show).orderBy(show.date);
 	return allShows.map(({ date }) => date!);
 }
 
@@ -27,7 +27,8 @@ export async function _getSurpriseSongList() {
 	const songList = await db
 		.select({ id: song.id, title: song.title })
 		.from(song)
-		.where(inArray(song.id, ids));
+		.where(inArray(song.id, ids))
+		.orderBy(song.id);
 
 	return songList
 		.map(({ id, title }) => {

@@ -18,7 +18,10 @@
     <img src={banner} class="w-full" alt="Eras Tour API"/>
 </div>
 
-<section class="px-8 md:px-12 py-12 font-body">
+<section class="px-8 md:px-12 py-8 font-body">
+    <div class="pb-4 flex justify-end">
+        <a href="/docs"><button class="cute border-[#f498b5] cursor-pointer">Docs</button></a>
+    </div>
     <div class="pb-12 text-center">
         <h1 class="pb-4 font-body-bold text-4xl">Eras Tour API</h1>
         <p>A comprehensive database of all the shows, locations, surprise songs, special guests, and opening acts of Taylor Swift's The Eras Tour.</p>
@@ -28,30 +31,26 @@
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by date</p>
             <form method="POST" action="?/searchByDate" use:enhance class="flex flex-col gap-2">
-                <select name="date" class="px-4 py-2 rounded-full shadow border border-[#f3ca1a]">
+                <select name="date" class="cute border-[#f3ca1a]">
                 {#each data.dates as date}
                     <option value={toDateValue(date)}>{toDateLabel(date)}</option>
                 {/each}
                 </select>
-                <button type="submit" class="px-4 py-2 rounded-full shadow border border-[#71c2ec] cursor-pointer">Search</button>
+                <button type="submit" class="cute border-[#71c2ec] cursor-pointer">Search</button>
             </form>
         </div>
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by surprise song</p>
             <form method="POST" action="?/searchBySurpriseSong" use:enhance class="flex flex-col gap-2">
-                <select name="song" class="px-4 py-2 rounded-full shadow border border-[#ff5757]">
+                <select name="song" class="cute border-[#ff5757]">
                 {#each data.surpriseSongList as song}
                     <option value={song.title}>{song.title}</option>
                 {/each}
                 </select>
-                <button type="submit" class="px-4 py-2 rounded-full shadow border border-[#986eff] cursor-pointer">Search</button>
+                <button type="submit" class="cute border-[#986eff] cursor-pointer">Search</button>
             </form>
         </div>
     </div>
-
-    <!-- {#if form?.error} -->
-    <!--     <p class="text-red-600">{form.error}</p> -->
-    <!-- {/if} -->
 
     {#if form?.show}
         <ShowCard show={form.show} />
@@ -63,3 +62,14 @@
     {/if}
 </section>
 </main>
+
+<style>
+    .cute {
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        box-shadow:
+            0 1px 3px 0 rgb(0 0 0 / 0.1),
+            0 1px 2px -1px rgb(0 0 0 / 0.1);
+        border-width: 1px;
+    }
+</style>

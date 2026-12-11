@@ -33,7 +33,7 @@ export async function getAllShows(): Promise<ShowInfo[]> {
 }
 
 export async function getAllArtists(): Promise<string[]> {
-	const artists = await db.select({ name: artist.name }).from(artist);
+	const artists = await db.select({ name: artist.name }).from(artist).orderBy(artist.name);
 	const artistsArray = artists.map((a) => a.name!);
 	if (artistsArray.length < 1) {
 		throw new Error('Error: could not find any artists in database.');
@@ -42,7 +42,10 @@ export async function getAllArtists(): Promise<string[]> {
 }
 
 export async function getAllCountries(): Promise<string[]> {
-	const countries = await db.selectDistinct({ country: show.country }).from(show);
+	const countries = await db
+		.selectDistinct({ country: show.country })
+		.from(show)
+		.orderBy(show.country);
 	const countriesArr = countries.map((c) => c.country!);
 	if (countriesArr.length < 1) {
 		throw new Error(`Error: could not find any countries in database.`);
