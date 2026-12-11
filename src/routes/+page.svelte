@@ -14,7 +14,7 @@
 </script>
 
 <main class="min-h-screen">
-<div class="gradient-background">
+<div class="py-4 gradient-background">
     <img src={banner} class="w-full" alt="Eras Tour API"/>
 </div>
 

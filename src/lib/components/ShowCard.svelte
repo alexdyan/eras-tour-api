@@ -13,7 +13,7 @@
     const borderColor = erasColors[randomIndex];
 </script>
 
-<div class="mt-12 p-4 w-xl mx-auto text-center rounded-3xl shadow border randomBorder" style:--border-color={borderColor}>
+<div class="mt-12 p-4 w-full md:w-xl mx-auto text-center rounded-3xl shadow border randomBorder" style:--border-color={borderColor}>
     <h2 class="text-xl font-body-bold">{show.city}{show.state ? `, ${show.state}` : ''}, {show.country} - {dateLabel}</h2>
     {#if show.tourLeg}<p>Tour leg: {show.tourLeg}</p>{/if}
     {#if show.preOpeningActs.length}<p>Pre-opening acts: {show.preOpeningActs.join(', ')}</p>{/if}
