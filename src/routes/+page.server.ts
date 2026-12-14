@@ -61,6 +61,7 @@ export const actions = {
 		const res = await fetch(`/api/shows/surprise/${songTitle}`);
 		const body = await res.json();
 		if (!res.ok) {
+			console.log(body);
 			return fail(res.status, {
 				error: body.error ?? `No shows found with surprise song: ${songTitle}.`
 			});

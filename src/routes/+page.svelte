@@ -31,7 +31,7 @@
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by date</p>
             <form
-                method="GET"
+                method="POST"
                 action="?/searchByDate"
                 class="flex flex-col gap-2"
                 use:enhance={() => {
@@ -51,7 +51,7 @@
         <div class="p-4 text-center">
             <p class="pb-2 text-lg">Search for shows by surprise song</p>
             <form
-                method="GET"
+                method="POST"
                 action="?/searchBySurpriseSong"
                 class="flex flex-col gap-2"
                 use:enhance={() => {

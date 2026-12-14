@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import { getShowFromDate } from '$lib/server/queries';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, url }) => {
 	// MM-DD-YYYY date format only
 	const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(params.date);
 	if (!match) {
