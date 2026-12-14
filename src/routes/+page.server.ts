@@ -5,6 +5,8 @@ import { db } from '../lib/server/db';
 import { show, song, surpriseSong } from '../lib/server/db/schema';
 import { inArray } from 'drizzle-orm';
 
+// adding a comment to see if it triggers a new build o_o
+
 export async function load() {
 	const dates = await _getAllDates();
 	const surpriseSongList = await _getSurpriseSongList();
